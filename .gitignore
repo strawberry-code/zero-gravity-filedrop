@@ -3,5 +3,15 @@ dist/
 *.log
 .DS_Store
 *.tsbuildinfo
-demo-dev/node_modules/
-demo/node_modules/
+
+# Local demo folders
+demo/
+demo-dev/
+
+# IDE/Tool configs
+.crush/
+crush.json
+
+# Internal docs
+ANIMATED_DROPZONE_PACKAGE_PLAN.md
+PUBLISHING.md
