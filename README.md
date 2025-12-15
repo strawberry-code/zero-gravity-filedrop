@@ -7,9 +7,10 @@ Beautiful, animated file dropzone component for React with stars, gradients, and
 
 ## Features
 
-- ✨ **Animated stars and glow effects** - Beautiful particle animations when dragging files
-- 🎨 **Gradient shine border on drag** - Dynamic border effect with customizable colors
-- 🎉 **Confetti celebration on drop** - Delightful confetti burst when files are dropped
+- 🌌 **Zero gravity particles** - Colored particles float around cursor during drag
+- ✨ **Implosion effect on drop** - Particles converge with glowing trails when files are released
+- 🎨 **Gradient shine border** - Dynamic border effect with customizable colors
+- ⭐ **Animated stars and glow** - Beautiful ambient effects during drag
 - 🔄 **Smooth icon transitions** - Animated Upload/Download icon swap with rotation
 - 📱 **Fully responsive** - Works seamlessly on all screen sizes
 - ♿ **Accessible** - Supports keyboard interaction and screen readers
@@ -89,7 +90,7 @@ function AdvancedExample() {
       onFilesAdded={handleFilesAdded}
       accept=".pdf,.doc,.docx"
       multiple={true}
-      confettiEnabled={true}
+      zeroGravityEffect={true}
       glowPointsCount={8}
       starsCount={100}
       className="min-h-[200px]"
@@ -134,7 +135,8 @@ function CustomContentExample() {
 | `idleText` | `string` | `'Drop files here or click to upload'` | Text displayed when idle |
 | `activeText` | `string` | `'Drop to upload!'` | Text displayed when dragging files over |
 | `subtitle` | `string` | `undefined` | Subtitle text displayed below main text |
-| `confettiEnabled` | `boolean` | `true` | Enable confetti effect on file drop |
+| `zeroGravityEffect` | `boolean` | `true` | Enable zero gravity floating particles effect |
+| `confettiEnabled` | `boolean` | `false` | ⚠️ Deprecated: use `zeroGravityEffect` instead |
 | `glowPointsCount` | `number` | `5` | Number of animated glow points |
 | `starsCount` | `number` | `60` | Number of animated stars |
 

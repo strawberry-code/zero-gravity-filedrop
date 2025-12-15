@@ -1,32 +1,32 @@
 # Changelog
 
-Tutte le modifiche rilevanti a questo progetto saranno documentate in questo file.
+All notable changes to this project will be documented in this file.
 
-Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/),
-e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Changed
 
-- Ridotte dimensioni particelle per effetto più raffinato (0.4-1.9px)
-- Scia particelle ora disegnata come raggio fluido con gradiente invece di palline discrete
+- Reduced particle sizes for a more refined effect (0.4-1.9px)
+- Particle trail now drawn as a smooth gradient ray instead of discrete dots
 
 ## [0.1.0] - 2025-12-16
 
 ### Added
 
-- Componente `AnimatedDropzone` con effetti visivi durante il drag & drop
-- Effetto zero gravity: particelle colorate fluttuano intorno al cursore durante il drag
-- Effetto implosione: al rilascio del file le particelle convergono con scia colorata
-- Particelle con velocità variabile in base alla dimensione (piccole = veloci, grandi = lente)
-- Componente `ZeroGravityParticles` basato su canvas per rendering particelle
-- Componente `ShineBorder` per bordo animato luminoso
-- Effetti glow e stelle durante il drag
-- Animazione icona (Upload/Download) con rotazione
-- Supporto confetti legacy (deprecato, usare `zeroGravityEffect`)
-- Props configurabili: `idleText`, `activeText`, `subtitle`, `zeroGravityEffect`
-- Demo app con hot reload per sviluppo
+- `AnimatedDropzone` component with visual effects during drag & drop
+- Zero gravity effect: colored particles float around cursor during drag
+- Implosion effect: on file release, particles converge with colored trail
+- Variable particle speed based on size (smaller = faster, larger = slower)
+- `ZeroGravityParticles` canvas-based component for particle rendering
+- `ShineBorder` component for animated glowing border
+- Glow and star effects during drag
+- Icon animation (Upload/Download) with rotation
+- Legacy confetti support (deprecated, use `zeroGravityEffect`)
+- Configurable props: `idleText`, `activeText`, `subtitle`, `zeroGravityEffect`
+- Demo app with hot reload for development
 
 [Unreleased]: https://github.com/strawberry-code/zero-gravity-filedrop/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/strawberry-code/zero-gravity-filedrop/releases/tag/v0.1.0
