@@ -22,11 +22,7 @@ Beautiful, animated file dropzone component for React with stars, gradients, and
 ## Installation
 
 ```bash
-npm install @strawberry-code/zero-gravity-filedrop
-# or
-pnpm add @strawberry-code/zero-gravity-filedrop
-# or
-yarn add @strawberry-code/zero-gravity-filedrop
+bun add @strawberry-code/zero-gravity-filedrop
 ```
 
 ### Peer Dependencies
@@ -34,7 +30,7 @@ yarn add @strawberry-code/zero-gravity-filedrop
 This package requires the following peer dependencies:
 
 ```bash
-npm install react react-dom framer-motion lucide-react
+bun add react react-dom framer-motion lucide-react
 ```
 
 ### Import Styles
