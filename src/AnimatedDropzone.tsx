@@ -1,29 +1,80 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, forwardRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Upload, Download } from 'lucide-react'
 import { cn } from './utils'
 import { ShineBorder } from './ShineBorder'
 import { ZeroGravityParticles } from './ZeroGravityParticles'
 
+export type DropzoneErrorCode = 'TOO_MANY_FILES' | 'FILE_TOO_LARGE' | 'INVALID_TYPE'
+
+export interface DropzoneError {
+  code: DropzoneErrorCode
+  message: string
+  file?: File
+}
+
 export interface AnimatedDropzoneProps {
+  /** Callback when valid files are added */
   onFilesAdded: (files: File[]) => void
+  /** File types to accept (default: 'image/*') */
   accept?: string
+  /** Allow multiple files (default: true) */
   multiple?: boolean
+  /** Disable the dropzone */
   disabled?: boolean
+  /** Additional CSS classes */
   className?: string
+  /** Custom inline styles */
+  style?: React.CSSProperties
+  /** Custom content to render inside dropzone */
   children?: React.ReactNode
+  /** Text shown when idle */
   idleText?: string
+  /** Text shown when dragging over */
   activeText?: string
+  /** Subtitle text */
   subtitle?: string
   /** Enable zero gravity floating particles effect (default: true) */
   zeroGravityEffect?: boolean
+  /** Number of glow points (default: 5) */
   glowPointsCount?: number
+  /** Number of stars (default: 60) */
   starsCount?: number
+
+  // Color customization
+  /** Accent color for active state (default: '#8B5CF6') */
+  accentColor?: string
+  /** Border color for idle state (default: '#9ca3af') */
+  borderColor?: string
+  /** Text color for idle state (default: '#6b7280') */
+  textColor?: string
+  /** Particle colors array */
+  particleColors?: string[]
+
+  // Callbacks
+  /** Called when drag enters the dropzone */
+  onDragStart?: () => void
+  /** Called when drag leaves or drop occurs */
+  onDragEnd?: () => void
+  /** Called when validation error occurs */
+  onError?: (error: DropzoneError) => void
+
+  // Validation
+  /** Maximum number of files allowed */
+  maxFiles?: number
+  /** Maximum file size in bytes */
+  maxSize?: number
+
+  // Accessibility
+  /** Aria label for the dropzone */
+  'aria-label'?: string
+  /** Aria describedby for the dropzone */
+  'aria-describedby'?: string
 }
 
-const GLOW_COLORS = [
+const DEFAULT_GLOW_COLORS = [
   'rgba(139, 92, 246, 0.5)',
   'rgba(239, 68, 68, 0.4)',
   'rgba(6, 182, 212, 0.4)',
@@ -38,10 +89,17 @@ function round2(n: number) {
   return Math.round(n * 100) / 100
 }
 
-function generateGlowPoints(count: number) {
+function generateGlowPoints(count: number, accentColor: string) {
+  // Generate glow colors based on accent color
+  const glowColors = [
+    accentColor + '80', // 50% opacity
+    'rgba(239, 68, 68, 0.4)',
+    'rgba(6, 182, 212, 0.4)',
+  ]
+
   return Array.from({ length: count }, (_, i) => ({
     id: i,
-    color: GLOW_COLORS[i % GLOW_COLORS.length],
+    color: glowColors[i % glowColors.length],
     size: round2(28 + (seededRandom(i * 100 + 1) * 12)),
     delay: round2(i * 1.2),
   }))
@@ -72,12 +130,21 @@ function generateGlowPositions(count: number) {
   }))
 }
 
-export function AnimatedDropzone({
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 Bytes'
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+export const AnimatedDropzone = forwardRef<HTMLDivElement, AnimatedDropzoneProps>(({
   onFilesAdded,
   accept = 'image/*',
   multiple = true,
   disabled = false,
   className,
+  style,
   children,
   idleText = 'Drop files here or click to upload',
   activeText = 'Drop to upload!',
@@ -85,7 +152,22 @@ export function AnimatedDropzone({
   zeroGravityEffect = true,
   glowPointsCount = 5,
   starsCount = 60,
-}: AnimatedDropzoneProps) {
+  // Color customization
+  accentColor = '#8B5CF6',
+  borderColor = '#9ca3af',
+  textColor = '#6b7280',
+  particleColors,
+  // Callbacks
+  onDragStart,
+  onDragEnd,
+  onError,
+  // Validation
+  maxFiles,
+  maxSize,
+  // Accessibility
+  'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
+}, ref) => {
   const [isDraggingOver, setIsDraggingOver] = useState(false)
   const [glowPositions, setGlowPositions] = useState(() => generateGlowPositions(glowPointsCount))
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
@@ -98,7 +180,7 @@ export function AnimatedDropzone({
   const dropzoneRef = useRef<HTMLDivElement>(null)
   const dragCounterRef = useRef(0)
 
-  const glowPoints = generateGlowPoints(glowPointsCount)
+  const glowPoints = generateGlowPoints(glowPointsCount, accentColor)
   const stars = generateStars(starsCount)
 
   const randomizeGlowPosition = useCallback((index: number) => {
@@ -111,6 +193,36 @@ export function AnimatedDropzone({
       return newPositions
     })
   }, [])
+
+  const validateFiles = useCallback((files: File[]): File[] => {
+    let validFiles = [...files]
+
+    // Check maxFiles
+    if (maxFiles && validFiles.length > maxFiles) {
+      onError?.({
+        code: 'TOO_MANY_FILES',
+        message: `Maximum ${maxFiles} file${maxFiles > 1 ? 's' : ''} allowed`,
+      })
+      validFiles = validFiles.slice(0, maxFiles)
+    }
+
+    // Check maxSize for each file
+    if (maxSize) {
+      validFiles = validFiles.filter(file => {
+        if (file.size > maxSize) {
+          onError?.({
+            code: 'FILE_TOO_LARGE',
+            message: `File "${file.name}" exceeds maximum size of ${formatBytes(maxSize)}`,
+            file,
+          })
+          return false
+        }
+        return true
+      })
+    }
+
+    return validFiles
+  }, [maxFiles, maxSize, onError])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -129,29 +241,36 @@ export function AnimatedDropzone({
     e.preventDefault()
     e.stopPropagation()
     dragCounterRef.current++
-    setIsDraggingOver(true)
-    if (zeroGravityEffect) {
-      setShowParticles(true)
-      // Initial mouse position
-      const rect = dropzoneRef.current?.getBoundingClientRect()
-      if (rect) {
-        setMousePosition({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        })
+
+    if (dragCounterRef.current === 1) {
+      setIsDraggingOver(true)
+      onDragStart?.()
+
+      if (zeroGravityEffect) {
+        setShowParticles(true)
+        // Initial mouse position
+        const rect = dropzoneRef.current?.getBoundingClientRect()
+        if (rect) {
+          setMousePosition({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          })
+        }
       }
     }
-  }, [zeroGravityEffect])
+  }, [zeroGravityEffect, onDragStart])
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     dragCounterRef.current--
+
     if (dragCounterRef.current === 0) {
       setIsDraggingOver(false)
       setShowParticles(false)
+      onDragEnd?.()
     }
-  }, [])
+  }, [onDragEnd])
 
   const handleImplodeComplete = useCallback(() => {
     setIsImploding(false)
@@ -168,9 +287,12 @@ export function AnimatedDropzone({
     e.stopPropagation()
     setIsDraggingOver(false)
     dragCounterRef.current = 0
+    onDragEnd?.()
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const files = Array.from(e.dataTransfer.files)
+      const files = validateFiles(Array.from(e.dataTransfer.files))
+
+      if (files.length === 0) return
 
       if (zeroGravityEffect && showParticles) {
         // Save drop position (where mouse was released)
@@ -189,14 +311,17 @@ export function AnimatedDropzone({
         onFilesAdded(files)
       }
     }
-  }, [onFilesAdded, zeroGravityEffect, showParticles])
+  }, [onFilesAdded, zeroGravityEffect, showParticles, validateFiles, onDragEnd])
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      onFilesAdded(Array.from(e.target.files))
+      const files = validateFiles(Array.from(e.target.files))
+      if (files.length > 0) {
+        onFilesAdded(files)
+      }
       e.target.value = ''
     }
-  }, [onFilesAdded])
+  }, [onFilesAdded, validateFiles])
 
   const handleClick = useCallback(() => {
     if (!disabled) {
@@ -204,14 +329,37 @@ export function AnimatedDropzone({
     }
   }, [disabled])
 
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
+      e.preventDefault()
+      fileInputRef.current?.click()
+    }
+  }, [disabled])
+
+  // Merge refs
+  const setRefs = useCallback((node: HTMLDivElement | null) => {
+    dropzoneRef.current = node
+    if (typeof ref === 'function') {
+      ref(node)
+    } else if (ref) {
+      ref.current = node
+    }
+  }, [ref])
+
   return (
     <div
-      ref={dropzoneRef}
+      ref={setRefs}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={ariaLabel || 'File dropzone'}
+      aria-describedby={ariaDescribedBy}
+      aria-disabled={disabled}
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
       className={cn('relative rounded-lg text-center', className)}
       style={{
         padding: '2rem',
@@ -219,6 +367,7 @@ export function AnimatedDropzone({
         transform: isDraggingOver ? 'scale(1.02)' : 'scale(1)',
         opacity: disabled ? 0.5 : 1,
         transition: 'transform 0.5s ease-out, opacity 0.5s ease-out',
+        ...style,
       }}
     >
       {/* Glow container - hidden when not dragging */}
@@ -294,7 +443,7 @@ export function AnimatedDropzone({
             style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
           >
             <ShineBorder
-              shineColor={['#8B5CF6', '#F97316', '#06B6D4']}
+              shineColor={[accentColor, '#F97316', '#06B6D4']}
               borderWidth={1}
               duration={8}
               className="rounded-lg"
@@ -310,7 +459,7 @@ export function AnimatedDropzone({
           inset: 0,
           borderRadius: 'inherit',
           border: '2px dashed',
-          borderColor: isDraggingOver ? 'transparent' : '#9ca3af',
+          borderColor: isDraggingOver ? 'transparent' : borderColor,
           opacity: isDraggingOver ? 0 : 1,
           transition: 'all 0.5s ease-out',
           pointerEvents: 'none',
@@ -328,6 +477,7 @@ export function AnimatedDropzone({
           implodeY={dropPosition.y}
           onImplodeComplete={handleImplodeComplete}
           containerRef={dropzoneRef}
+          colors={particleColors}
         />
       )}
 
@@ -341,6 +491,7 @@ export function AnimatedDropzone({
           onChange={handleFileInput}
           style={{ display: 'none' }}
           disabled={disabled}
+          aria-hidden="true"
         />
 
         {children || (
@@ -360,7 +511,7 @@ export function AnimatedDropzone({
                     }}
                     style={{ position: 'absolute', inset: 0 }}
                   >
-                    <Download style={{ width: 40, height: 40, color: '#8B5CF6' }} />
+                    <Download style={{ width: 40, height: 40, color: accentColor }} />
                   </motion.div>
                 ) : (
                   <motion.div
@@ -371,7 +522,7 @@ export function AnimatedDropzone({
                     transition={{ duration: 0.4, ease: 'easeOut' }}
                     style={{ position: 'absolute', inset: 0 }}
                   >
-                    <Upload style={{ width: 40, height: 40, color: '#9ca3af' }} />
+                    <Upload style={{ width: 40, height: 40, color: borderColor }} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -379,13 +530,13 @@ export function AnimatedDropzone({
             <p style={{
               fontSize: '0.875rem',
               fontWeight: 500,
-              color: isDraggingOver ? '#8B5CF6' : '#6b7280',
+              color: isDraggingOver ? accentColor : textColor,
               transition: 'color 0.3s',
             }}>
               {isDraggingOver ? activeText : idleText}
             </p>
             {subtitle && (
-              <p style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '4px' }}>
+              <p style={{ fontSize: '0.75rem', color: borderColor, marginTop: '4px' }}>
                 {subtitle}
               </p>
             )}
@@ -394,4 +545,6 @@ export function AnimatedDropzone({
       </div>
     </div>
   )
-}
+})
+
+AnimatedDropzone.displayName = 'AnimatedDropzone'

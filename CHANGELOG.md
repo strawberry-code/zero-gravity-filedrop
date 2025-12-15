@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Color customization props: `accentColor`, `borderColor`, `textColor`, `particleColors`
+- `style` prop for inline style customization
+- `ref` forwarding support via `forwardRef`
+- Drag event callbacks: `onDragStart`, `onDragEnd`
+- File validation: `maxFiles`, `maxSize` props with `onError` callback
+- Accessibility: `aria-label`, `aria-describedby` props, `role="button"`, keyboard navigation (Enter/Space)
+- New exported types: `DropzoneError`, `DropzoneErrorCode`
+
 ### Changed
 
 - Reduced particle sizes for a more refined effect (0.4-1.9px)

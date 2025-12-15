@@ -120,33 +120,108 @@ function CustomContentExample() {
 
 ## Props
 
+### Basic Props
+
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `onFilesAdded` | `(files: File[]) => void` | **required** | Callback function called when files are added |
-| `accept` | `string` | `'image/*'` | File types to accept (HTML input accept attribute) |
+| `onFilesAdded` | `(files: File[]) => void` | **required** | Callback when valid files are added |
+| `accept` | `string` | `'image/*'` | File types to accept |
 | `multiple` | `boolean` | `true` | Allow multiple file selection |
 | `disabled` | `boolean` | `false` | Disable the dropzone |
-| `className` | `string` | `undefined` | Additional CSS classes for the dropzone container |
-| `children` | `ReactNode` | `undefined` | Custom content to display inside the dropzone |
-| `idleText` | `string` | `'Drop files here or click to upload'` | Text displayed when idle |
-| `activeText` | `string` | `'Drop to upload!'` | Text displayed when dragging files over |
-| `subtitle` | `string` | `undefined` | Subtitle text displayed below main text |
-| `zeroGravityEffect` | `boolean` | `true` | Enable zero gravity floating particles effect |
-| `glowPointsCount` | `number` | `5` | Number of animated glow points |
-| `starsCount` | `number` | `60` | Number of animated stars |
+| `className` | `string` | - | Additional CSS classes |
+| `style` | `CSSProperties` | - | Inline styles |
+| `children` | `ReactNode` | - | Custom content |
+| `ref` | `Ref<HTMLDivElement>` | - | Forwarded ref |
+
+### Text Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `idleText` | `string` | `'Drop files here...'` | Text when idle |
+| `activeText` | `string` | `'Drop to upload!'` | Text when dragging |
+| `subtitle` | `string` | - | Subtitle text |
+
+### Effect Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `zeroGravityEffect` | `boolean` | `true` | Enable floating particles |
+| `glowPointsCount` | `number` | `5` | Number of glow points |
+| `starsCount` | `number` | `60` | Number of stars |
+
+### Color Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `accentColor` | `string` | `'#8B5CF6'` | Active state color |
+| `borderColor` | `string` | `'#9ca3af'` | Idle border color |
+| `textColor` | `string` | `'#6b7280'` | Idle text color |
+| `particleColors` | `string[]` | `['#8B5CF6', '#FFFFFF', ...]` | Particle colors |
+
+### Validation Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `maxFiles` | `number` | - | Maximum files allowed |
+| `maxSize` | `number` | - | Maximum file size (bytes) |
+| `onError` | `(error: DropzoneError) => void` | - | Validation error callback |
+
+### Callback Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `onDragStart` | `() => void` | - | Called when drag enters |
+| `onDragEnd` | `() => void` | - | Called when drag leaves/drops |
+
+### Accessibility Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `aria-label` | `string` | `'File dropzone'` | Aria label |
+| `aria-describedby` | `string` | - | Aria describedby |
+
+## Error Handling
+
+```tsx
+import { AnimatedDropzone, DropzoneError } from '@strawberry-code/zero-gravity-filedrop'
+
+function MyDropzone() {
+  const handleError = (error: DropzoneError) => {
+    // error.code: 'TOO_MANY_FILES' | 'FILE_TOO_LARGE' | 'INVALID_TYPE'
+    // error.message: Human-readable message
+    // error.file?: The file that caused the error
+    console.error(error.message)
+  }
+
+  return (
+    <AnimatedDropzone
+      onFilesAdded={handleFiles}
+      onError={handleError}
+      maxFiles={5}
+      maxSize={10 * 1024 * 1024} // 10MB
+    />
+  )
+}
+```
 
 ## Styling
 
-The component uses Tailwind CSS utility classes with sensible defaults that work without Tailwind. The default colors are:
+Colors are fully customizable via props:
 
-- **Border**: Gray (`border-gray-300` / `border-gray-600` in dark mode)
-- **Border on hover**: Violet (`border-violet-500`)
-- **Active text/icons**: Violet (`text-violet-500`)
-- **Inactive text**: Gray (`text-gray-400`)
+```tsx
+<AnimatedDropzone
+  accentColor="#10B981"    // Emerald for active state
+  borderColor="#D1D5DB"    // Light gray border
+  textColor="#374151"      // Dark gray text
+  particleColors={['#10B981', '#3B82F6', '#FFFFFF']}
+/>
+```
 
 ### Customization Options
 
-1. **Using the className prop** - Add your own CSS/Tailwind classes to the container
+1. **Using color props** - Set `accentColor`, `borderColor`, `textColor`
+2. **Using the className prop** - Add your own CSS/Tailwind classes
+3. **Using the style prop** - Override inline styles
 2. **Using children** - Completely replace the default content with your own
 3. **Props** - Customize text, number of particles, and behavior
 

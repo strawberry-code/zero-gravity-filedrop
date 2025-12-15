@@ -16,7 +16,7 @@ interface Particle {
   trail: { x: number; y: number }[]
 }
 
-interface ZeroGravityParticlesProps {
+export interface ZeroGravityParticlesProps {
   isActive: boolean
   mouseX: number
   mouseY: number
@@ -25,9 +25,11 @@ interface ZeroGravityParticlesProps {
   implode: boolean
   implodeX?: number
   implodeY?: number
+  /** Custom particle colors */
+  colors?: string[]
 }
 
-const COLORS = ['#8B5CF6', '#FFFFFF', '#EF4444', '#EAB308', '#06B6D4', '#F97316']
+const DEFAULT_COLORS = ['#8B5CF6', '#FFFFFF', '#EF4444', '#EAB308', '#06B6D4', '#F97316']
 const PARTICLE_COUNT = 40
 const SPAWN_RADIUS = 300
 const FLOAT_SPEED = 0.3
@@ -43,6 +45,7 @@ export function ZeroGravityParticles({
   implode,
   implodeX,
   implodeY,
+  colors = DEFAULT_COLORS,
 }: ZeroGravityParticlesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
@@ -64,12 +67,12 @@ export function ZeroGravityParticles({
       vx: (Math.random() - 0.5) * FLOAT_SPEED * speedFactor,
       vy: (Math.random() - 0.5) * FLOAT_SPEED * speedFactor,
       size,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: colors[Math.floor(Math.random() * colors.length)],
       alpha: Math.random() * 0.5 + 0.5,
       imploding: false,
       trail: [],
     }
-  }, [])
+  }, [colors])
 
   // Animation loop
   const animate = useCallback(() => {
