@@ -34,7 +34,7 @@ yarn add @strawberry-code/zero-gravity-filedrop
 This package requires the following peer dependencies:
 
 ```bash
-npm install react react-dom framer-motion lucide-react canvas-confetti
+npm install react react-dom framer-motion lucide-react
 ```
 
 ### Import Styles
@@ -136,7 +136,6 @@ function CustomContentExample() {
 | `activeText` | `string` | `'Drop to upload!'` | Text displayed when dragging files over |
 | `subtitle` | `string` | `undefined` | Subtitle text displayed below main text |
 | `zeroGravityEffect` | `boolean` | `true` | Enable zero gravity floating particles effect |
-| `confettiEnabled` | `boolean` | `false` | ⚠️ Deprecated: use `zeroGravityEffect` instead |
 | `glowPointsCount` | `number` | `5` | Number of animated glow points |
 | `starsCount` | `number` | `60` | Number of animated stars |
 

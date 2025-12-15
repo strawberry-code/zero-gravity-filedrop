@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import confetti from 'canvas-confetti'
 import { Upload, Download } from 'lucide-react'
 import { cn } from './utils'
 import { ShineBorder } from './ShineBorder'
@@ -18,8 +17,6 @@ export interface AnimatedDropzoneProps {
   idleText?: string
   activeText?: string
   subtitle?: string
-  /** @deprecated Use zeroGravityEffect instead */
-  confettiEnabled?: boolean
   /** Enable zero gravity floating particles effect (default: true) */
   zeroGravityEffect?: boolean
   glowPointsCount?: number
@@ -85,7 +82,6 @@ export function AnimatedDropzone({
   idleText = 'Drop files here or click to upload',
   activeText = 'Drop to upload!',
   subtitle,
-  confettiEnabled = false,
   zeroGravityEffect = true,
   glowPointsCount = 5,
   starsCount = 60,
@@ -115,44 +111,6 @@ export function AnimatedDropzone({
       return newPositions
     })
   }, [])
-
-  const triggerDropConfetti = useCallback(() => {
-    if (!confettiEnabled) return
-    const dropzone = dropzoneRef.current
-    if (!dropzone) return
-
-    const rect = dropzone.getBoundingClientRect()
-    const x = (rect.left + rect.width / 2) / window.innerWidth
-    const y = (rect.top + rect.height / 2) / window.innerHeight
-
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { x, y },
-      colors: ['#8B5CF6', '#FFFFFF', '#EF4444', '#EAB308', '#06B6D4'],
-      ticks: 60,
-      gravity: 1.2,
-      decay: 0.94,
-      startVelocity: 25,
-      shapes: ['circle', 'square'],
-      scalar: 0.8,
-    })
-
-    setTimeout(() => {
-      confetti({
-        particleCount: 40,
-        spread: 100,
-        origin: { x, y },
-        colors: ['#8B5CF6', '#FFFFFF', '#EF4444', '#EAB308', '#06B6D4'],
-        ticks: 50,
-        gravity: 1,
-        decay: 0.92,
-        startVelocity: 20,
-        shapes: ['star'],
-        scalar: 0.6,
-      })
-    }, 100)
-  }, [confettiEnabled])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -227,12 +185,11 @@ export function AnimatedDropzone({
         pendingFilesRef.current = files
         setIsImploding(true)
       } else {
-        // Fallback to old confetti behavior
-        triggerDropConfetti()
+        // Direct file handling when zero gravity is disabled
         onFilesAdded(files)
       }
     }
-  }, [onFilesAdded, triggerDropConfetti, zeroGravityEffect, showParticles])
+  }, [onFilesAdded, zeroGravityEffect, showParticles])
 
   const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {

@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduced particle sizes for a more refined effect (0.4-1.9px)
 - Particle trail now drawn as a smooth gradient ray instead of discrete dots
 
+### Removed
+
+- Removed confetti effect and `canvas-confetti` dependency (use `zeroGravityEffect` instead)
+
 ## [0.1.0] - 2025-12-16
 
 ### Added
@@ -24,7 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ShineBorder` component for animated glowing border
 - Glow and star effects during drag
 - Icon animation (Upload/Download) with rotation
-- Legacy confetti support (deprecated, use `zeroGravityEffect`)
 - Configurable props: `idleText`, `activeText`, `subtitle`, `zeroGravityEffect`
 - Demo app with hot reload for development
 
