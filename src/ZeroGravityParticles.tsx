@@ -55,7 +55,7 @@ export function ZeroGravityParticles({
   const createParticle = useCallback((centerX: number, centerY: number): Particle => {
     const angle = Math.random() * Math.PI * 2
     const distance = Math.random() * SPAWN_RADIUS + 30
-    const size = Math.random() * 2 + 1
+    const size = Math.random() * 1.5 + 0.4
     // Smaller particles move faster, larger ones slower
     const speedFactor = 2 / size
     return {
