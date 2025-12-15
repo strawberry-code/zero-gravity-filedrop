@@ -1,6 +1,6 @@
 {
   "name": "@strawberry-code/zero-gravity-filedrop",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Beautiful animated dropzone component with stars, gradients, and confetti",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
