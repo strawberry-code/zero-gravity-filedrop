@@ -152,23 +152,38 @@ export function ZeroGravityParticles({
       p.x += p.vx
       p.y += p.vy
 
-      // Draw trail when imploding
-      if (p.imploding && p.trail.length > 0) {
-        for (let t = 0; t < p.trail.length; t++) {
-          const trailPoint = p.trail[t]
-          // Trail fades from tail (oldest) to head (newest)
-          const progress = (t + 1) / p.trail.length
-          const trailAlpha = progress * 0.8
-          const trailSize = 1 + progress * 2
+      // Draw trail as a fading ray when imploding
+      if (p.imploding && p.trail.length > 1) {
+        ctx.save()
+        ctx.lineCap = 'round'
 
-          ctx.save()
-          ctx.globalAlpha = trailAlpha
-          ctx.beginPath()
-          ctx.arc(trailPoint.x, trailPoint.y, trailSize, 0, Math.PI * 2)
-          ctx.fillStyle = p.color
-          ctx.fill()
-          ctx.restore()
+        // Draw gradient line from oldest trail point to particle
+        const gradient = ctx.createLinearGradient(
+          p.trail[0].x, p.trail[0].y,
+          p.x, p.y
+        )
+        gradient.addColorStop(0, 'rgba(0,0,0,0)')
+        gradient.addColorStop(0.3, p.color + '40')
+        gradient.addColorStop(1, p.color)
+
+        ctx.strokeStyle = gradient
+        ctx.lineWidth = Math.max(p.size * 2, 1.5)
+        ctx.globalAlpha = p.alpha * 0.9
+
+        ctx.beginPath()
+        ctx.moveTo(p.trail[0].x, p.trail[0].y)
+
+        // Smooth curve through trail points
+        for (let t = 1; t < p.trail.length; t++) {
+          const prev = p.trail[t - 1]
+          const curr = p.trail[t]
+          const midX = (prev.x + curr.x) / 2
+          const midY = (prev.y + curr.y) / 2
+          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY)
         }
+        ctx.lineTo(p.x, p.y)
+        ctx.stroke()
+        ctx.restore()
       }
 
       // Draw particle with glow using radial gradient

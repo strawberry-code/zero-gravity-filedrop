@@ -10,6 +10,7 @@ e questo progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 ### Changed
 
 - Ridotte dimensioni particelle per effetto più raffinato (0.4-1.9px)
+- Scia particelle ora disegnata come raggio fluido con gradiente invece di palline discrete
 
 ## [0.1.0] - 2025-12-16
 
