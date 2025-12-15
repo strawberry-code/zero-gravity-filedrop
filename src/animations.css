@@ -1,0 +1,21 @@
+/* Zero Gravity Filedrop - Required CSS Animations */
+
+/* Glow pulse animation for gradient points */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0; transform: scale(0.8); }
+  15%, 85% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.2); }
+}
+
+/* Star twinkle animation */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* Shine border animation */
+@keyframes shine {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
