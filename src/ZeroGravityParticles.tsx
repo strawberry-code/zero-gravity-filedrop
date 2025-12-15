@@ -44,8 +44,6 @@ export function ZeroGravityParticles({
   implodeX,
   implodeY,
 }: ZeroGravityParticlesProps) {
-  console.log('[ZeroGravity] Render:', { isActive, mouseX, mouseY, implode })
-
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Particle[]>([])
   const animationRef = useRef<number>(0)
@@ -78,15 +76,8 @@ export function ZeroGravityParticles({
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) {
-      console.log('[ZeroGravity] No canvas or ctx')
       return
     }
-
-    console.log('[ZeroGravity] Animate:', {
-      particles: particlesRef.current.length,
-      canvasSize: `${canvas.width}x${canvas.height}`,
-      imploding: implodingRef.current
-    })
 
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
@@ -257,7 +248,6 @@ export function ZeroGravityParticles({
   useEffect(() => {
     const canvas = canvasRef.current
     const container = containerRef.current
-    console.log('[ZeroGravity] Setup effect:', { canvas: !!canvas, container: !!container, isActive })
 
     if (!canvas || !container) return
 
@@ -265,14 +255,12 @@ export function ZeroGravityParticles({
       const rect = container.getBoundingClientRect()
       canvas.width = rect.width
       canvas.height = rect.height
-      console.log('[ZeroGravity] Canvas size:', canvas.width, canvas.height)
     }
 
     updateSize()
     window.addEventListener('resize', updateSize)
 
     if (isActive || implodingRef.current) {
-      console.log('[ZeroGravity] Starting animation loop')
       animationRef.current = requestAnimationFrame(animate)
     }
 

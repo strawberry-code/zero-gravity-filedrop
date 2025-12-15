@@ -171,7 +171,6 @@ export function AnimatedDropzone({
     e.preventDefault()
     e.stopPropagation()
     dragCounterRef.current++
-    console.log('[Dropzone] dragenter, zeroGravityEffect:', zeroGravityEffect)
     setIsDraggingOver(true)
     if (zeroGravityEffect) {
       setShowParticles(true)
@@ -362,7 +361,6 @@ export function AnimatedDropzone({
       />
 
       {/* Zero Gravity Particles */}
-      {console.log('[Dropzone] Render particles?', { zeroGravityEffect, showParticles, isDraggingOver })}
       {zeroGravityEffect && showParticles && (
         <ZeroGravityParticles
           isActive={isDraggingOver}
