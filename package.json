@@ -1,7 +1,7 @@
 {
   "name": "@strawberry-code/zero-gravity-filedrop",
   "version": "0.1.0",
-  "description": "Beautiful animated dropzone component with stars, gradients, and confetti",
+  "description": "Animated dropzone with zero gravity floating particles effect",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,14 +15,18 @@
     "./dist/index.css": "./dist/index.css"
   },
   "files": [
-    "dist",
+    "dist/*.js",
+    "dist/*.mjs",
+    "dist/*.css",
+    "dist/*.d.ts",
+    "dist/*.d.mts",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "bun run build"
   },
   "keywords": [
     "react",
@@ -30,7 +34,8 @@
     "upload",
     "drag-drop",
     "animated",
-    "confetti",
+    "particles",
+    "zero-gravity",
     "file-upload",
     "framer-motion"
   ],

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Reduced particle sizes for a more refined effect (0.4-1.9px)
 - Particle trail now drawn as a smooth gradient ray instead of discrete dots
+- Optimized npm package size from 123KB to 44KB by excluding source maps
 
 ### Removed
 

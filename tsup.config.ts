@@ -6,7 +6,7 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  external: ['react', 'react-dom', 'framer-motion', 'lucide-react', 'canvas-confetti'],
+  external: ['react', 'react-dom', 'framer-motion', 'lucide-react'],
   esbuildOptions(options) {
     options.jsx = 'automatic'
   },

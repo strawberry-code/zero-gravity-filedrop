@@ -3,7 +3,12 @@ tsconfig.json
 tsup.config.ts
 .gitignore
 *.log
+*.map
 examples/
 demo/
+demo-dev/
 ANIMATED_DROPZONE_PACKAGE_PLAN.md
+PUBLISHING.md
 crush.json
+.crush/
+bun.lock
