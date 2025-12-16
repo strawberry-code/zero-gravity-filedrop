@@ -5,6 +5,8 @@ Animated file dropzone for React with floating particles and implosion effect.
 [![npm](https://img.shields.io/npm/v/@strawberry-code/zero-gravity-filedrop)](https://www.npmjs.com/package/@strawberry-code/zero-gravity-filedrop)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![Demo](assets/demo.gif)
+
 ## Install
 
 ```bash
